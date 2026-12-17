@@ -9,7 +9,6 @@ complete JPEG image of exactly 1024x1024 pixels under 1 MiB.
 Deterministic: same input bytes, same output bytes, no network.
 """
 import os
-import shutil
 import sys
 
 
@@ -23,6 +22,9 @@ def main() -> int:
         data = f.read()
     if len(data) > 1048576:
         print("entry image exceeds 1 MiB", file=sys.stderr)
+        return 1
+    if data[:2] != b"\xff\xd8":
+        print("entry image is not a JPEG", file=sys.stderr)
         return 1
     with open(dst, "wb") as f:
         f.write(data)
